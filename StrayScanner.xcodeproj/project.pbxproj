@@ -7,7 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		24B9204E08E8610D3CB4F2CB /* Pods_StrayScanner.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = DBC054EDDA47FB8A717AA671 /* Pods_StrayScanner.framework */; };
 		38045D582561A7370004F23C /* SessionRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38045D572561A7370004F23C /* SessionRow.swift */; };
 		38045D5A2561AC000004F23C /* SessionList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38045D592561AC000004F23C /* SessionList.swift */; };
 		3807420B27BBCE83003194C1 /* PngEncoder.mm in Sources */ = {isa = PBXBuildFile; fileRef = 3807420A27BBCE83003194C1 /* PngEncoder.mm */; };
@@ -34,7 +33,6 @@
 		3863FE6C25FCBB0E00C1DA4F /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 385999BE25616F2B00F3F681 /* SceneDelegate.swift */; };
 		3863FE6E25FCBB0E00C1DA4F /* Recording+CoreDataProperties.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38C17B11259BE1DA006B3FDA /* Recording+CoreDataProperties.swift */; };
 		3863FE6F25FCBB0E00C1DA4F /* Recording+CoreDataClass.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38C17B10259BE1DA006B3FDA /* Recording+CoreDataClass.swift */; };
-		3863FE7425FCBB0E00C1DA4F /* Pods_StrayScanner.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = DBC054EDDA47FB8A717AA671 /* Pods_StrayScanner.framework */; };
 		3863FE7625FCBB0E00C1DA4F /* Colors.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3872B88825962BBA00A3370C /* Colors.xcassets */; };
 		3863FE7725FCBB0E00C1DA4F /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 385999CA25616F3000F3F681 /* LaunchScreen.storyboard */; };
 		3863FE7825FCBB0E00C1DA4F /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 385999C825616F3000F3F681 /* Preview Assets.xcassets */; };
@@ -60,7 +58,6 @@
 		70D1234C2E1800000027BEEF /* DistortionEncoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70D1234A2E1800000027BEEF /* DistortionEncoder.swift */; };
 		386E277825991163007D023B /* RecordButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 386E277725991163007D023B /* RecordButton.swift */; };
 		3872B88925962BBA00A3370C /* Colors.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3872B88825962BBA00A3370C /* Colors.xcassets */; };
-		387B578125EA5BB900132903 /* StrayScannerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 387B578025EA5BB900132903 /* StrayScannerTests.swift */; };
 		387B57C225EC065600132903 /* InformationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 387B57C125EC065600132903 /* InformationView.swift */; };
 		38C17B12259BE1DA006B3FDA /* Recording+CoreDataClass.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38C17B10259BE1DA006B3FDA /* Recording+CoreDataClass.swift */; };
 		38C17B13259BE1DA006B3FDA /* Recording+CoreDataProperties.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38C17B11259BE1DA006B3FDA /* Recording+CoreDataProperties.swift */; };
@@ -70,6 +67,26 @@
 		38FB73162572AF63007D9CB0 /* Shaders.metal in Sources */ = {isa = PBXBuildFile; fileRef = 38FB73152572AF63007D9CB0 /* Shaders.metal */; };
 		709259192E0B79AB00A7B62E /* ShareUtility.swift in Sources */ = {isa = PBXBuildFile; fileRef = 709259182E0B79AB00A7B62E /* ShareUtility.swift */; };
 		70CF35492E17803700276207 /* ShareUtility.swift in Sources */ = {isa = PBXBuildFile; fileRef = 709259182E0B79AB00A7B62E /* ShareUtility.swift */; };
+		40E911ABCA6D55FD49792A7E /* CoverageMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65B21AD224C64C6663235C41 /* CoverageMap.swift */; };
+		3704FA017FBED06A2C2A601A /* CoverageMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65B21AD224C64C6663235C41 /* CoverageMap.swift */; };
+		DA0CE3C581D3B700908EE314 /* ScanMesh.swift in Sources */ = {isa = PBXBuildFile; fileRef = 461D4515EEFA316A6DB6ADB7 /* ScanMesh.swift */; };
+		270CB5A307E44DDBAFD0A2DC /* ScanMesh.swift in Sources */ = {isa = PBXBuildFile; fileRef = 461D4515EEFA316A6DB6ADB7 /* ScanMesh.swift */; };
+		DB991DC206892575758F7ADC /* CoverageRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 260DFC1809010880E25ADD40 /* CoverageRenderer.swift */; };
+		2524201FD6CECBF7480418C0 /* CoverageRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 260DFC1809010880E25ADD40 /* CoverageRenderer.swift */; };
+		6ABA6099163519DB360421EA /* StorageMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 942DCA405C23BDEDE3604E2C /* StorageMonitor.swift */; };
+		FBB7428C2D886865A110A196 /* StorageMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 942DCA405C23BDEDE3604E2C /* StorageMonitor.swift */; };
+		E847B98652469BD1B438E53C /* PointCloudBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D904E32B9A95FDCFCB559FD /* PointCloudBuilder.swift */; };
+		1F40D4FFB3A94FF6C5B072C0 /* PointCloudBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D904E32B9A95FDCFCB559FD /* PointCloudBuilder.swift */; };
+		D69DCC01C7E1158DA5FF4B31 /* PLYWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F48778C2D5FC8557A4145C4 /* PLYWriter.swift */; };
+		94A192842A1D7B3CF59FC61B /* PLYWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F48778C2D5FC8557A4145C4 /* PLYWriter.swift */; };
+		F5962337B4F3F8F3B003587B /* ScanReadme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1280E3C17482DDF3C4A64016 /* ScanReadme.swift */; };
+		53A89C9B435B96132A5850FC /* ScanReadme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1280E3C17482DDF3C4A64016 /* ScanReadme.swift */; };
+		72817A8D2A20FC929A920450 /* ThumbnailLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F9E57747902F0062FB471CC /* ThumbnailLoader.swift */; };
+		3A173398341179D38B814B59 /* ThumbnailLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F9E57747902F0062FB471CC /* ThumbnailLoader.swift */; };
+		93220D2EB3EEC87B0FD2C525 /* CoverageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E058474DC55E9A05A749C632 /* CoverageTests.swift */; };
+		C792A34DAAE1EEFE99788308 /* RecordingListTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F43709AA33828C76FD67622 /* RecordingListTests.swift */; };
+		743427E14107635503FD92F2 /* DatasetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE3C608711DB2257B4B4EE2C /* DatasetTests.swift */; };
+		61A1F1A5D0381A782650FA70 /* Screenshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07FB2D47E4463ADCA5577530 /* Screenshot.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -83,7 +100,6 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		09A6D95A8151C51C3ECF4131 /* Pods-StrayScanner.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-StrayScanner.release.xcconfig"; path = "Target Support Files/Pods-StrayScanner/Pods-StrayScanner.release.xcconfig"; sourceTree = "<group>"; };
 		38045D572561A7370004F23C /* SessionRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionRow.swift; sourceTree = "<group>"; };
 		38045D592561AC000004F23C /* SessionList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionList.swift; sourceTree = "<group>"; };
 		3807420A27BBCE83003194C1 /* PngEncoder.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = PngEncoder.mm; sourceTree = "<group>"; };
@@ -112,7 +128,6 @@
 		386E277725991163007D023B /* RecordButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordButton.swift; sourceTree = "<group>"; };
 		3872B88825962BBA00A3370C /* Colors.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Colors.xcassets; sourceTree = "<group>"; };
 		387B577E25EA5BB900132903 /* StrayScannerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = StrayScannerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		387B578025EA5BB900132903 /* StrayScannerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StrayScannerTests.swift; sourceTree = "<group>"; };
 		387B578225EA5BB900132903 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		387B57C125EC065600132903 /* InformationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InformationView.swift; sourceTree = "<group>"; };
 		38ABA53C26D63239002169BD /* Info-debug.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "Info-debug.plist"; sourceTree = "<group>"; };
@@ -125,8 +140,18 @@
 		38FB731F2573EABB007D9CB0 /* ShaderTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ShaderTypes.h; sourceTree = "<group>"; };
 		38FB73242573ECE2007D9CB0 /* BridgeHeader.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = BridgeHeader.h; path = StrayScanner/BridgeHeader.h; sourceTree = "<group>"; };
 		709259182E0B79AB00A7B62E /* ShareUtility.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareUtility.swift; sourceTree = "<group>"; };
-		AC52749A3B5AED09C9753120 /* Pods-StrayScanner.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-StrayScanner.debug.xcconfig"; path = "Target Support Files/Pods-StrayScanner/Pods-StrayScanner.debug.xcconfig"; sourceTree = "<group>"; };
-		DBC054EDDA47FB8A717AA671 /* Pods_StrayScanner.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_StrayScanner.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		65B21AD224C64C6663235C41 /* CoverageMap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoverageMap.swift; sourceTree = "<group>"; };
+		461D4515EEFA316A6DB6ADB7 /* ScanMesh.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanMesh.swift; sourceTree = "<group>"; };
+		260DFC1809010880E25ADD40 /* CoverageRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoverageRenderer.swift; sourceTree = "<group>"; };
+		942DCA405C23BDEDE3604E2C /* StorageMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageMonitor.swift; sourceTree = "<group>"; };
+		9D904E32B9A95FDCFCB559FD /* PointCloudBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PointCloudBuilder.swift; sourceTree = "<group>"; };
+		9F48778C2D5FC8557A4145C4 /* PLYWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PLYWriter.swift; sourceTree = "<group>"; };
+		1280E3C17482DDF3C4A64016 /* ScanReadme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanReadme.swift; sourceTree = "<group>"; };
+		0F9E57747902F0062FB471CC /* ThumbnailLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThumbnailLoader.swift; sourceTree = "<group>"; };
+		E058474DC55E9A05A749C632 /* CoverageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoverageTests.swift; sourceTree = "<group>"; };
+		9F43709AA33828C76FD67622 /* RecordingListTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingListTests.swift; sourceTree = "<group>"; };
+		EE3C608711DB2257B4B4EE2C /* DatasetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DatasetTests.swift; sourceTree = "<group>"; };
+		07FB2D47E4463ADCA5577530 /* Screenshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Screenshot.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -134,7 +159,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				24B9204E08E8610D3CB4F2CB /* Pods_StrayScanner.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -142,7 +166,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				3863FE7425FCBB0E00C1DA4F /* Pods_StrayScanner.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -156,15 +179,6 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		0905A155A958CE7B22575DF5 /* Pods */ = {
-			isa = PBXGroup;
-			children = (
-				AC52749A3B5AED09C9753120 /* Pods-StrayScanner.debug.xcconfig */,
-				09A6D95A8151C51C3ECF4131 /* Pods-StrayScanner.release.xcconfig */,
-			);
-			path = Pods;
-			sourceTree = "<group>";
-		};
 		38045D502561A4C80004F23C /* Models */ = {
 			isa = PBXGroup;
 			children = (
@@ -202,8 +216,6 @@
 				385999BB25616F2B00F3F681 /* StrayScanner */,
 				387B577F25EA5BB900132903 /* StrayScannerTests */,
 				385999BA25616F2B00F3F681 /* Products */,
-				0905A155A958CE7B22575DF5 /* Pods */,
-				41382767AE5D9ABDCEFAD16D /* Frameworks */,
 			);
 			sourceTree = "<group>";
 		};
@@ -259,6 +271,14 @@
 				38694C7126D2C66F00546EA1 /* OdometryEncoder.swift */,
 				38694C7226D2C66F00546EA1 /* DepthEncoder.swift */,
 				70D1234A2E1800000027BEEF /* DistortionEncoder.swift */,
+				65B21AD224C64C6663235C41 /* CoverageMap.swift */,
+				461D4515EEFA316A6DB6ADB7 /* ScanMesh.swift */,
+				260DFC1809010880E25ADD40 /* CoverageRenderer.swift */,
+				942DCA405C23BDEDE3604E2C /* StorageMonitor.swift */,
+				9D904E32B9A95FDCFCB559FD /* PointCloudBuilder.swift */,
+				9F48778C2D5FC8557A4145C4 /* PLYWriter.swift */,
+				1280E3C17482DDF3C4A64016 /* ScanReadme.swift */,
+				0F9E57747902F0062FB471CC /* ThumbnailLoader.swift */,
 				38694C7326D2C66F00546EA1 /* AppDaemon.swift */,
 			);
 			path = Helpers;
@@ -278,7 +298,10 @@
 		387B577F25EA5BB900132903 /* StrayScannerTests */ = {
 			isa = PBXGroup;
 			children = (
-				387B578025EA5BB900132903 /* StrayScannerTests.swift */,
+				E058474DC55E9A05A749C632 /* CoverageTests.swift */,
+				9F43709AA33828C76FD67622 /* RecordingListTests.swift */,
+				EE3C608711DB2257B4B4EE2C /* DatasetTests.swift */,
+				07FB2D47E4463ADCA5577530 /* Screenshot.swift */,
 				387B578225EA5BB900132903 /* Info.plist */,
 			);
 			path = StrayScannerTests;
@@ -310,14 +333,6 @@
 			path = Shaders;
 			sourceTree = "<group>";
 		};
-		41382767AE5D9ABDCEFAD16D /* Frameworks */ = {
-			isa = PBXGroup;
-			children = (
-				DBC054EDDA47FB8A717AA671 /* Pods_StrayScanner.framework */,
-			);
-			name = Frameworks;
-			sourceTree = "<group>";
-		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -325,7 +340,6 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 385999DB25616F3100F3F681 /* Build configuration list for PBXNativeTarget "StrayScanner" */;
 			buildPhases = (
-				4DB8A597843EA39DA438F658 /* [CP] Check Pods Manifest.lock */,
 				385999B525616F2A00F3F681 /* Sources */,
 				385999B625616F2A00F3F681 /* Frameworks */,
 				385999B725616F2A00F3F681 /* Resources */,
@@ -343,7 +357,6 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 3863FE7B25FCBB0E00C1DA4F /* Build configuration list for PBXNativeTarget "StrayScanner debug" */;
 			buildPhases = (
-				3863FE5B25FCBB0E00C1DA4F /* [CP] Check Pods Manifest.lock */,
 				3863FE5C25FCBB0E00C1DA4F /* Sources */,
 				3863FE7325FCBB0E00C1DA4F /* Frameworks */,
 				3863FE7525FCBB0E00C1DA4F /* Resources */,
@@ -449,53 +462,6 @@
 		};
 /* End PBXResourcesBuildPhase section */
 
-/* Begin PBXShellScriptBuildPhase section */
-		3863FE5B25FCBB0E00C1DA4F /* [CP] Check Pods Manifest.lock */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
-				"${PODS_ROOT}/Manifest.lock",
-			);
-			name = "[CP] Check Pods Manifest.lock";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-StrayScanner-checkManifestLockResult.txt",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
-		};
-		4DB8A597843EA39DA438F658 /* [CP] Check Pods Manifest.lock */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
-				"${PODS_ROOT}/Manifest.lock",
-			);
-			name = "[CP] Check Pods Manifest.lock";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-StrayScanner-checkManifestLockResult.txt",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
-		};
-/* End PBXShellScriptBuildPhase section */
-
 /* Begin PBXSourcesBuildPhase section */
 		385999B525616F2A00F3F681 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
@@ -526,6 +492,14 @@
 				70D1234B2E1800000027BEEF /* DistortionEncoder.swift in Sources */,
 				38C17B13259BE1DA006B3FDA /* Recording+CoreDataProperties.swift in Sources */,
 				38C17B12259BE1DA006B3FDA /* Recording+CoreDataClass.swift in Sources */,
+				40E911ABCA6D55FD49792A7E /* CoverageMap.swift in Sources */,
+				DA0CE3C581D3B700908EE314 /* ScanMesh.swift in Sources */,
+				DB991DC206892575758F7ADC /* CoverageRenderer.swift in Sources */,
+				6ABA6099163519DB360421EA /* StorageMonitor.swift in Sources */,
+				E847B98652469BD1B438E53C /* PointCloudBuilder.swift in Sources */,
+				D69DCC01C7E1158DA5FF4B31 /* PLYWriter.swift in Sources */,
+				F5962337B4F3F8F3B003587B /* ScanReadme.swift in Sources */,
+				72817A8D2A20FC929A920450 /* ThumbnailLoader.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -558,6 +532,14 @@
 				70D1234C2E1800000027BEEF /* DistortionEncoder.swift in Sources */,
 				3863FE6E25FCBB0E00C1DA4F /* Recording+CoreDataProperties.swift in Sources */,
 				3863FE6F25FCBB0E00C1DA4F /* Recording+CoreDataClass.swift in Sources */,
+				3704FA017FBED06A2C2A601A /* CoverageMap.swift in Sources */,
+				270CB5A307E44DDBAFD0A2DC /* ScanMesh.swift in Sources */,
+				2524201FD6CECBF7480418C0 /* CoverageRenderer.swift in Sources */,
+				FBB7428C2D886865A110A196 /* StorageMonitor.swift in Sources */,
+				1F40D4FFB3A94FF6C5B072C0 /* PointCloudBuilder.swift in Sources */,
+				94A192842A1D7B3CF59FC61B /* PLYWriter.swift in Sources */,
+				53A89C9B435B96132A5850FC /* ScanReadme.swift in Sources */,
+				3A173398341179D38B814B59 /* ThumbnailLoader.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -565,7 +547,10 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				387B578125EA5BB900132903 /* StrayScannerTests.swift in Sources */,
+				93220D2EB3EEC87B0FD2C525 /* CoverageTests.swift in Sources */,
+				C792A34DAAE1EEFE99788308 /* RecordingListTests.swift in Sources */,
+				743427E14107635503FD92F2 /* DatasetTests.swift in Sources */,
+				61A1F1A5D0381A782650FA70 /* Screenshot.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -711,7 +696,6 @@
 		};
 		385999DC25616F3100F3F681 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = AC52749A3B5AED09C9753120 /* Pods-StrayScanner.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
@@ -738,7 +722,6 @@
 		};
 		385999DD25616F3100F3F681 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 09A6D95A8151C51C3ECF4131 /* Pods-StrayScanner.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
@@ -765,7 +748,6 @@
 		};
 		3863FE7C25FCBB0E00C1DA4F /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = AC52749A3B5AED09C9753120 /* Pods-StrayScanner.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
@@ -774,7 +756,7 @@
 				DEVELOPMENT_TEAM = 994C2WLGU3;
 				ENABLE_PREVIEWS = YES;
 				INFOPLIST_FILE = "StrayScanner/Info-debug.plist";
-				IPHONEOS_DEPLOYMENT_TARGET = 14.3;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -791,7 +773,6 @@
 		};
 		3863FE7D25FCBB0E00C1DA4F /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 09A6D95A8151C51C3ECF4131 /* Pods-StrayScanner.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
@@ -800,7 +781,7 @@
 				DEVELOPMENT_TEAM = 994C2WLGU3;
 				ENABLE_PREVIEWS = YES;
 				INFOPLIST_FILE = "StrayScanner/Info-debug.plist";
-				IPHONEOS_DEPLOYMENT_TARGET = 14.3;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -824,7 +805,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = 2QREBG9C6Y;
 				INFOPLIST_FILE = StrayScannerTests/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 14.3;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -848,7 +829,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = 2QREBG9C6Y;
 				INFOPLIST_FILE = StrayScannerTests/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 14.3;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
