@@ -46,6 +46,11 @@ jobs:
             exit 1
           fi
           tail -3 "$log"
+      - name: Check the debug target
+        run: |
+          log="$RUNNER_TEMP/debug.log"
+          xcodebuild build -project StrayScanner.xcodeproj -target "StrayScanner debug" -configuration Debug -sdk iphoneos SYMROOT="$RUNNER_TEMP/dbg" CODE_SIGNING_ALLOWED=NO > "$log" 2>&1 && echo "DEBUG TARGET OK" || { grep 'error:' "$log" | sort -u; tail -20 "$log"; }
+          grep 'warning:' "$RUNNER_TEMP/build.log" | sort -u | head -40 || true
       - name: Package the unsigned IPA
         run: |
           mkdir -p "$RUNNER_TEMP/pkg/Payload" "$RUNNER_TEMP/out"
@@ -98,7 +103,7 @@ jobs:
 
           echo "== Tests"
           grep -E "^Test Case .*(passed|failed|skipped)|^[[:space:]]*Executed [0-9]+ test|\*\* TEST" "$log" || true
-          echo "== Pictures"; ls -l "$TEST_RUNNER_SCREENSHOT_DIR"
+          grep PROBE "$log" || true; echo "== Pictures"; ls -l "$TEST_RUNNER_SCREENSHOT_DIR"
           if [ "$status" -ne 0 ]; then
             echo "== Errors"; { grep -E 'error:' "$log" || true; } | sort -u
             echo "== End of the log"; tail -40 "$log"
