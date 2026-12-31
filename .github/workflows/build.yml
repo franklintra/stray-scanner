@@ -46,11 +46,6 @@ jobs:
             exit 1
           fi
           tail -3 "$log"
-      - name: Check the debug target
-        run: |
-          log="$RUNNER_TEMP/debug.log"
-          xcodebuild build -project StrayScanner.xcodeproj -target "StrayScanner debug" -configuration Debug -sdk iphoneos SYMROOT="$RUNNER_TEMP/dbg" CODE_SIGNING_ALLOWED=NO > "$log" 2>&1 && echo "DEBUG TARGET OK" || { grep 'error:' "$log" | sort -u; tail -20 "$log"; }
-          grep 'warning:' "$RUNNER_TEMP/build.log" | sort -u | head -40 || true
       - name: Package the unsigned IPA
         run: |
           mkdir -p "$RUNNER_TEMP/pkg/Payload" "$RUNNER_TEMP/out"
@@ -90,6 +85,9 @@ jobs:
           print("Simulator:", best[2], "iOS", best[0], file=sys.stderr)
           print(best[3])' "$sdk")
 
+          # The first boot is slow, so let it run during the build.
+          xcrun simctl boot "$udid" || true
+
           export TEST_RUNNER_SCREENSHOT_DIR="$RUNNER_TEMP/screenshots"
           mkdir -p "$TEST_RUNNER_SCREENSHOT_DIR"
           log="$RUNNER_TEMP/test.log"
@@ -103,7 +101,7 @@ jobs:
 
           echo "== Tests"
           grep -E "^Test Case .*(passed|failed|skipped)|^[[:space:]]*Executed [0-9]+ test|\*\* TEST" "$log" || true
-          grep PROBE "$log" || true; echo "== Pictures"; ls -l "$TEST_RUNNER_SCREENSHOT_DIR"
+          grep -E "Testing started|Test Suite .All tests. started" "$log" || true; date; echo "== Pictures"; ls -l "$TEST_RUNNER_SCREENSHOT_DIR"
           if [ "$status" -ne 0 ]; then
             echo "== Errors"; { grep -E 'error:' "$log" || true; } | sort -u
             echo "== End of the log"; tail -40 "$log"
