@@ -9,34 +9,60 @@
 import SwiftUI
 
 struct SessionRow: View {
-    var session: Recording
-    
+    let item: RecordingItem
+    /// Nil while the size is being measured.
+    let size: Int64?
+    @State private var thumbnail: UIImage?
+
     var body: some View {
-        let duration = String(format: "%ds", Int(round(session.duration)))
-        HStack {
-            VStack(alignment: .leading) {
-                Text(sessionTitle())
-                    .multilineTextAlignment(.leading)
-                    .padding(.leading, 0.0)
-                Text("\(duration)")
+        HStack(spacing: 12) {
+            picture
+            VStack(alignment: .leading, spacing: 3) {
+                Text(item.title)
+                    .font(.body)
+                    .foregroundStyle(Color("TextColor"))
+                if item.customName != nil, let date = item.dateText {
+                    Text(date)
+                        .font(.caption)
+                        .foregroundStyle(Color("MediumGrey"))
+                }
+                Text([RecordingFormat.duration(item.duration), size.map { RecordingFormat.size($0) }]
+                    .compactMap { $0 }
+                    .joined(separator: " · "))
                     .font(.caption)
-                    .multilineTextAlignment(.leading)
-                    .padding(.leading, 0.0)
+                    .monospacedDigit()
+                    .foregroundStyle(Color("MediumGrey"))
             }
-            Spacer()
+            Spacer(minLength: 0)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spokenLabel)
+        .task(id: item.folder) {
+            guard thumbnail == nil, let folder = item.folder else { return }
+            thumbnail = await ThumbnailLoader.thumbnail(for: folder)
         }
     }
-    
-    private func sessionTitle() -> String {
-        let dateFormatter = DateFormatter()
-        dateFormatter.dateStyle = .long
-        dateFormatter.timeStyle = .short
-        
-        if let created = session.createdAt {
-            return dateFormatter.string(from: created)
-        } else {
-            return "Session"
+
+    private var picture: some View {
+        ZStack {
+            Color("MediumGrey").opacity(0.2)
+            if let thumbnail = thumbnail {
+                Image(uiImage: thumbnail)
+                    .resizable()
+                    .scaledToFill()
+            } else {
+                Image(systemName: "video")
+                    .foregroundStyle(Color("MediumGrey"))
+            }
         }
+        .frame(width: 48, height: 64)
+        .clipShape(RoundedRectangle(cornerRadius: 8))
+    }
+
+    private var spokenLabel: String {
+        let date = item.customName == nil ? nil : item.dateText
+        return [item.title, date, RecordingFormat.spokenDuration(item.duration), size.map { RecordingFormat.size($0) }]
+            .compactMap { $0 }
+            .joined(separator: ", ")
     }
 }
-

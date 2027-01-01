@@ -11,11 +11,11 @@ import CoreData
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
-    public var appDaemon: AppDaemon? = Optional.none
+    lazy var appDaemon = AppDaemon(dataContext: persistentContainer.viewContext)
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         // Override point for customization after application launch.
-        appDaemon = AppDaemon(appDelegate: self)
+        appDaemon.start()
         return true
     }
 
@@ -59,6 +59,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
                 fatalError("Unresolved error \(error), \(error.userInfo)")
             }
         })
+        // The recording screen saves from a background context.
+        container.viewContext.automaticallyMergesChangesFromParent = true
         return container
     }()
 
