@@ -217,6 +217,39 @@ final class CoverageTests: XCTestCase {
         try saveScreenshot(image, name: "coverage-legend")
     }
 
+    /// The simulator has no camera, so this shows the layout of the xib and the panels without an image.
+    @MainActor
+    func testDrawsTheRecordingScreen() async throws {
+        var scene: UIWindowScene?
+        for _ in 0..<50 where scene == nil {
+            scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
+            if scene == nil { try await Task.sleep(nanoseconds: 100_000_000) }
+        }
+        let controller = RecordSessionViewController(nibName: "RecordSessionView", bundle: nil)
+        let window = UIWindow(windowScene: try XCTUnwrap(scene))
+        window.rootViewController = controller
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+
+        let hint = try XCTUnwrap(controller.view.subviews.compactMap { $0 as? HintBanner }.first)
+        let panel = try XCTUnwrap(controller.view.subviews.compactMap { $0 as? CoveragePanel }.first)
+        XCTAssertTrue(hint.isHidden)
+        XCTAssertTrue(panel.isHidden, "No coverage before the recording")
+        hint.text = "Position lost. Point at a place you already scanned.\nLow space: 1.2 GB left"
+        panel.progress = "42 m² scanned · 81 % complete"
+        panel.isHidden = false
+        controller.view.subviews.compactMap { $0 as? UIButton }.forEach { $0.isHidden = false }
+        try await Task.sleep(nanoseconds: 500_000_000)
+
+        let bounds = controller.view.bounds
+        XCTAssertTrue(bounds.contains(hint.frame))
+        XCTAssertTrue(bounds.contains(panel.frame))
+        let image = UIGraphicsImageRenderer(bounds: bounds).image { _ in
+            _ = controller.view.drawHierarchy(in: bounds, afterScreenUpdates: true)
+        }
+        try saveScreenshot(image, name: "recording-screen")
+    }
+
     // MARK: Helpers
 
     private func assertEqual(_ a: SIMD3<Float>, _ b: SIMD3<Float>, file: StaticString = #filePath, line: UInt = #line) {
