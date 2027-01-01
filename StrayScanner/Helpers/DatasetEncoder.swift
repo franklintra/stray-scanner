@@ -90,6 +90,8 @@ class DatasetEncoder {
     private let distortionEncoder: DistortionEncoder
     private let pointCloudBuilder = PointCloudBuilder()
     private let frameInterval: Int // Only save every frameInterval-th frame.
+    /// More than the frames that can wait, so a few failures while the app goes to the background are no error.
+    private static let maximumFailedImages = 5
     private let encodingSemaphore = DispatchSemaphore(value: 3) // Limit the camera buffers that wait.
     public let id: UUID
     public let rgbFilePath: URL // Relative to app document directory.
@@ -105,6 +107,7 @@ class DatasetEncoder {
 
     // `queue` only.
     private var savedFrames: Int = 0
+    private var failedImages: Int = 0 // In a row.
     private var limitedFrames: Int = 0
     private var firstTimestamp: TimeInterval?
     private var lastTimestamp: TimeInterval = 0
@@ -183,12 +186,14 @@ class DatasetEncoder {
     private func save(_ sample: FrameSample) {
         guard status == .allGood else { return }
         let frameNumber = savedFrames
-        guard depthEncoder.encodeFrame(frame: sample.depth, frameNumber: frameNumber),
-              confidenceEncoder.encodeFrame(frame: sample.confidence, frameNumber: frameNumber),
-              rgbEncoder.add(frame: VideoEncoderInput(buffer: sample.image, time: sample.timestamp)) else {
+        let hasImages = depthEncoder.encodeFrame(frame: sample.depth, frameNumber: frameNumber)
+            && confidenceEncoder.encodeFrame(frame: sample.confidence, frameNumber: frameNumber)
+        failedImages = hasImages ? 0 : failedImages + 1
+        guard hasImages, rgbEncoder.add(frame: VideoEncoderInput(buffer: sample.image, time: sample.timestamp)) else {
             depthEncoder.removeFrame(frameNumber)
             confidenceEncoder.removeFrame(frameNumber)
-            if rgbEncoder.status != .allGood {
+            // A video that is only too slow skips a frame without an error.
+            if rgbEncoder.status != .allGood || failedImages >= DatasetEncoder.maximumFailedImages {
                 report(.videoEncodingError)
             }
             return

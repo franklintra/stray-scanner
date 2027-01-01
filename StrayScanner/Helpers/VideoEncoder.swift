@@ -25,6 +25,8 @@ class VideoEncoder {
     // 90 kHz keeps the real frame times to about 0.01 ms.
     private static let timeScale: CMTimeScale = 90_000
     private static let readyTimeout: TimeInterval = 1.0
+    /// If the app dies, the video loses about this much at its end. Without fragments, all of it is lost.
+    private static let fragmentInterval = CMTime(seconds: 5, preferredTimescale: 600)
 
     private var videoWriter: AVAssetWriter?
     private var videoWriterInput: AVAssetWriterInput?
@@ -119,6 +121,7 @@ class VideoEncoder {
                 return
             }
             writer.add(input)
+            writer.movieFragmentInterval = VideoEncoder.fragmentInterval
             guard writer.startWriting() else {
                 fail("Can't start the video writer.", writer.error)
                 return

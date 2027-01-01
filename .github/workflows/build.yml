@@ -109,5 +109,7 @@ jobs:
         if: always()
         with:
           name: screenshots
-          path: ${{ runner.temp }}/screenshots/**/*.png
+          path: |
+            ${{ runner.temp }}/screenshots/**/*.png
+            ${{ runner.temp }}/screenshots/**/*.mp4
           if-no-files-found: warn

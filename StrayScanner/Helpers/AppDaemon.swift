@@ -265,7 +265,7 @@ enum RecordingFiles {
         return attributes?[.creationDate] as? Date ?? Date()
     }
 
-    /// The length of the video. A crash leaves a video that can't be read: the odometry then gives the length.
+    /// The length of the video. A crash in the first seconds leaves a video that can't be read: the odometry then gives the length.
     static func duration(of folder: URL) async -> Double {
         let asset = AVURLAsset(url: folder.appendingPathComponent("rgb.mp4"))
         if let duration = try? await asset.load(.duration).seconds, duration.isFinite, duration > 0 {

@@ -175,6 +175,86 @@ final class DatasetTests: XCTestCase {
     }
 
     @MainActor
+    func testImagesThatCannotBeWrittenStopTheRecording() async throws {
+        let encoder = makeEncoder()
+        let recording = encoder.rgbFilePath.deletingLastPathComponent()
+        defer { try? FileManager.default.removeItem(at: recording) }
+        let odometry = recording.appendingPathComponent("odometry.csv")
+
+        // A few bad frames are left out, and the next good one takes their number.
+        let first = try Synthetic.sample(0)
+        let second = try Synthetic.sample(9)
+        var broken = try Synthetic.sample(5)
+        broken.depth = broken.confidence
+        for sample in [first, broken, broken, broken, broken, second] {
+            let isAdded = try await addWhenReady(sample, to: encoder)
+            XCTAssertTrue(isAdded)
+        }
+        var savedRows = 0
+        for _ in 0..<500 where savedRows < 2 {
+            try await Task.sleep(nanoseconds: 10_000_000)
+            savedRows = try rows(odometry).count
+        }
+        XCTAssertEqual(savedRows, 2)
+        XCTAssertEqual(encoder.status, .allGood)
+
+        // Every write fails from here, as on a full disk.
+        try FileManager.default.removeItem(at: recording.appendingPathComponent("depth"))
+        var taken = 0
+        while taken < 50 {
+            let sample = try Synthetic.sample(10 + taken)
+            guard try await addWhenReady(sample, to: encoder) else { break }
+            taken += 1
+        }
+        XCTAssertLessThan(taken, 50, "The recording must not go on without its files.")
+        XCTAssertEqual(encoder.status, .videoEncodingError)
+
+        let status = await finish(encoder)
+        XCTAssertEqual(status, .videoEncodingError)
+        XCTAssertEqual(try rows(odometry).map { $0[1] }, ["000000", "000001"])
+        XCTAssertEqual(try fileNames(recording.appendingPathComponent("confidence")), ["000000.png", "000001.png"])
+        let video = try await readVideo(encoder.rgbFilePath)
+        XCTAssertEqual(video.count, 2)
+        XCTAssertEqual(try XCTUnwrap(video.last).luma, Double(Synthetic.luma(9)), accuracy: 4)
+    }
+
+    func testAVideoThatWasNotFinishedCanBeRead() async throws {
+        let video = folder.appendingPathComponent("rgb.mp4")
+        let encoder = VideoEncoder(file: video, width: 640, height: 480, framesPerSecond: 10, codec: Self.codec)
+        let count = 200
+        for moment in 0..<count {
+            let buffer = try Synthetic.image(luma: Synthetic.luma(moment), cb: 128, cr: 128)
+            XCTAssertTrue(encoder.add(frame: VideoEncoderInput(buffer: buffer, time: Double(moment) / 10)))
+        }
+
+        // The state of the disk if the app died now. The writer needs a moment to write what it has.
+        let crashed = folder.appendingPathComponent("crashed", isDirectory: true)
+        let partial = crashed.appendingPathComponent("rgb.mp4")
+        try FileManager.default.createDirectory(at: crashed, withIntermediateDirectories: true)
+        var duration = 0.0
+        for _ in 0..<50 where duration < 10 {
+            try await Task.sleep(nanoseconds: 200_000_000)
+            try? FileManager.default.removeItem(at: partial)
+            try FileManager.default.copyItem(at: video, to: partial)
+            duration = await RecordingFiles.duration(of: crashed)
+        }
+        try saveVideo(partial, name: "video-not-finished")
+        XCTAssertGreaterThanOrEqual(duration, 10)
+        let saved = try await readVideo(partial)
+        XCTAssertGreaterThanOrEqual(saved.count, 100)
+        assertTenFramesPerSecond(saved)
+
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            encoder.finish { continuation.resume() }
+        }
+        XCTAssertEqual(encoder.status, .allGood)
+        try saveVideo(video, name: "video-finished")
+        let complete = try await readVideo(video)
+        XCTAssertEqual(complete.count, count)
+        assertTenFramesPerSecond(complete)
+    }
+
+    @MainActor
     func testCancelDeletesTheFolder() async throws {
         let encoder = makeEncoder()
         let recording = encoder.rgbFilePath.deletingLastPathComponent()
@@ -343,6 +423,23 @@ final class DatasetTests: XCTestCase {
     @MainActor
     private func makeEncoder(fpsDivider: Int = 1) -> DatasetEncoder {
         return DatasetEncoder(width: CGFloat(Synthetic.imageWidth), height: CGFloat(Synthetic.imageHeight), fpsDivider: fpsDivider, codec: Self.codec)
+    }
+
+    /// Waits while the encoder is busy. Returns false when it takes no more frames.
+    @MainActor
+    private func addWhenReady(_ sample: FrameSample, to encoder: DatasetEncoder) async throws -> Bool {
+        for _ in 0..<500 where encoder.status == .allGood {
+            if encoder.add({ sample }) { return true }
+            try await Task.sleep(nanoseconds: 10_000_000)
+        }
+        return false
+    }
+
+    private func assertTenFramesPerSecond(_ samples: [(time: Double, luma: Double)]) {
+        for (k, sample) in samples.enumerated() {
+            XCTAssertEqual(sample.time, Double(k) / 10, accuracy: 0.0001)
+            XCTAssertEqual(sample.luma, Double(Synthetic.luma(k)), accuracy: 4, "video sample \(k)")
+        }
     }
 
     @MainActor
