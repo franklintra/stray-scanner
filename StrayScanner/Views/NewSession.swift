@@ -24,16 +24,19 @@ struct NavigationConfigurator: UIViewControllerRepresentable {
 struct RecordSessionManager: UIViewControllerRepresentable {
     @Environment(\.presentationMode) var presentationMode: Binding<PresentationMode>
     
-    func makeUIViewController(context: Context) -> some UIViewController {
+    func makeUIViewController(context: Context) -> RecordSessionViewController {
         let viewController = RecordSessionViewController(nibName: "RecordSessionView", bundle: nil)
         viewController.setDismissFunction {
             presentationMode.wrappedValue.dismiss()
-            viewController.setDismissFunction(Optional.none)
         }
         return viewController
     }
 
-    func updateUIViewController(_ uiViewController: UIViewControllerType, context: Context) {}
+    func updateUIViewController(_ uiViewController: RecordSessionViewController, context: Context) {}
+
+    static func dismantleUIViewController(_ uiViewController: RecordSessionViewController, coordinator: ()) {
+        uiViewController.screenDidClose()
+    }
 }
 
 struct NewSessionView : View {
