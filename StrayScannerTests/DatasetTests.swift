@@ -224,7 +224,13 @@ final class DatasetTests: XCTestCase {
         let count = 200
         for moment in 0..<count {
             let buffer = try Synthetic.image(luma: Synthetic.luma(moment), cb: 128, cr: 128)
-            XCTAssertTrue(encoder.add(frame: VideoEncoderInput(buffer: buffer, time: Double(moment) / 10)))
+            let frame = VideoEncoderInput(buffer: buffer, time: Double(moment) / 10)
+            // An encoder that starts cold can refuse a frame, and then the frame is not in the video.
+            var isAdded = false
+            for _ in 0..<20 where !isAdded && encoder.status == .allGood {
+                isAdded = encoder.add(frame: frame)
+            }
+            XCTAssertTrue(isAdded, "frame \(moment)")
         }
 
         // The state of the disk if the app died now. The writer needs a moment to write what it has.
