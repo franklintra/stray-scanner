@@ -285,8 +285,17 @@ class RecordSessionViewController : UIViewController, ARSessionDelegate {
         }
     }
 
+    /// iOS can take a while to answer, and the main thread draws the camera image.
     private func checkStorage() {
-        guard let free = StorageMonitor.freeBytes() else { return }
+        DispatchQueue.global(qos: .utility).async { [weak self] in
+            guard let free = StorageMonitor.freeBytes() else { return }
+            DispatchQueue.main.async { [weak self] in
+                self?.updateStorage(free: free)
+            }
+        }
+    }
+
+    private func updateStorage(free: Int64) {
         storageHint = free < StorageMonitor.warningBytes ? "Low space: \(format(bytes: free)) left" : nil
         updateHints()
         if free < StorageMonitor.stopBytes {
