@@ -2,7 +2,7 @@ name: Build
 
 on:
   push:
-    branches: [franklin, 'feat/**']
+    branches: [main, 'feat/**']
   workflow_dispatch:
 
 permissions:
