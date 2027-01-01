@@ -28,7 +28,8 @@
     for (int y=0; y < height; y++) {
         for (int x=0; x < width; x++) {
             float value = content[y * width + x];
-            uint16_t converted = uint16_t(std::round(value * 1000.0f));
+            // 0 means no measurement. NaN and values over 65.5 m do not fit in 16 bits.
+            uint16_t converted = (value > 0.0f && value < 65.535f) ? uint16_t(std::round(value * 1000.0f)) : 0;
             unsigned int index = (y * width + x) * 2;
             outData[index] = converted >> 8;
             outData[index+1] = converted & 0xFF;
