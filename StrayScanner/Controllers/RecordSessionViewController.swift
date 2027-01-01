@@ -84,7 +84,6 @@ class RecordSessionViewController : UIViewController, ARSessionDelegate {
     private var hasSavedFrame = false
     private let imuOperationQueue = OperationQueue()
     private var chosenFpsSetting: Int = 0
-    private var wasIdleTimerDisabled = false
     private var backgroundTask = UIBackgroundTaskIdentifier.invalid
     private var trackingHint: String?
     private var storageHint: String?
@@ -169,9 +168,14 @@ class RecordSessionViewController : UIViewController, ARSessionDelegate {
             if ARWorldTrackingConfiguration.supportsSceneReconstruction(.mesh) {
                 config.sceneReconstruction = .mesh
             }
-            session.run(config)
+            runFromScratch(config)
             isSessionRunning = true
         }
+    }
+
+    /// The phone can be in another room since the last run, and then the old mesh is at a wrong place.
+    private func runFromScratch(_ configuration: ARWorldTrackingConfiguration) {
+        session.run(configuration, options: [.resetTracking, .removeExistingAnchors, .resetSceneReconstruction])
     }
     
     private func startRawIMU(_ encoder: DatasetEncoder) {
@@ -258,7 +262,6 @@ class RecordSessionViewController : UIViewController, ARSessionDelegate {
             coveragePanel.progress = tracker.snapshot.progressText
             coverage = tracker
         }
-        wasIdleTimerDisabled = UIApplication.shared.isIdleTimerDisabled
         UIApplication.shared.isIdleTimerDisabled = true
 
         updateTime()
@@ -316,6 +319,8 @@ class RecordSessionViewController : UIViewController, ARSessionDelegate {
         updateLabelTimer?.invalidate()
         updateLabelTimer = nil
         stopRawIMU()
+        // Not after the save: another recording can already run then.
+        UIApplication.shared.isIdleTimerDisabled = false
         timeLabel.text = "Saving…"
         updateControls()
 
@@ -393,7 +398,6 @@ class RecordSessionViewController : UIViewController, ARSessionDelegate {
     }
 
     private func recordingDidEnd(message: String?) {
-        UIApplication.shared.isIdleTimerDisabled = wasIdleTimerDisabled
         endBackgroundTask()
         guard !isClosed else {
             state = .ready
@@ -457,6 +461,16 @@ class RecordSessionViewController : UIViewController, ARSessionDelegate {
 
     func sessionWasInterrupted(_ session: ARSession) {
         finishRecording(.interrupted)
+    }
+
+    /// An interruption ends the recording, so there is no earlier world to come back to.
+    func sessionShouldAttemptRelocalization(_ session: ARSession) -> Bool {
+        return false
+    }
+
+    func sessionInterruptionEnded(_ session: ARSession) {
+        guard isSessionRunning, let configuration = arConfiguration else { return }
+        runFromScratch(configuration)
     }
 
     func session(_ session: ARSession, didFailWithError error: Error) {
