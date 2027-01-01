@@ -223,8 +223,10 @@ struct SessionList: View {
                     SessionRow(item: item, size: viewModel.size(of: item))
                 }
                 .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                    Button(role: .destructive) {
-                        viewModel.delete([item.id])
+                    // Without the destructive role, which takes the row away before the answer.
+                    Button {
+                        toDelete = [item]
+                        confirmingDelete = true
                     } label: {
                         Label("Delete", systemImage: "trash")
                     }
