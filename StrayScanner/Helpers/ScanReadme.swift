@@ -66,7 +66,7 @@ struct ScanReadme {
             "| `odometry.csv` | One row for each frame: timestamp (s), frame, position x y z (m), rotation quaternion qx qy qz qw, intrinsics fx fy cx cy (pixels of the colour image), and the distortion centre, often empty. |",
             "| `tracking.csv` | One row for each frame: frame, tracking_state (`normal`, `limited`, `notAvailable`), reason (`initializing`, `excessiveMotion`, `insufficientFeatures`, `relocalizing`, or empty). |",
             "| `camera_matrix.csv` | 3 x 3 intrinsics of the last frame. Use the values of each row of `odometry.csv` instead. |",
-            "| `imu.csv` | timestamp (s, same clock as `odometry.csv`), acceleration a_x a_y a_z in g with gravity included (1 g = 9.80665 m/s²), rotation rate alpha_x alpha_y alpha_z in rad/s. Axes of the phone held upright: x right, y up, z out of the screen. |"
+            "| `imu.csv` | timestamp (s, same clock as `odometry.csv`), acceleration a_x a_y a_z in g with gravity included (1 g = 9.80665 m/s²), rotation rate alpha_x alpha_y alpha_z in rad/s. Axes of the phone held upright: x right, y up, z out of the screen. At rest the acceleration points to the ground: a phone held upright reads about (0, -1, 0). Negate it for tools that expect +1 g upward at rest. |"
         ]
         if pointCount > 0 {
             var row = "| `pointcloud.ply` | \(pointCount) coloured points in world coordinates, in metres. At most 5 frames a second, normal tracking and confidence 2 only, from 0.2 to 5 m, averaged in cubes of 1 cm. Good for a quick look; the depth maps hold more."
@@ -104,7 +104,7 @@ struct ScanReadme {
         return """
         ## Geometry
 
-        - World: right-handed, metres, y up (gravity). The origin is where the recording screen was opened, which can be before the first frame. `odometry.csv`, `pointcloud.ply` and `mesh.ply` use the same world.
+        - World: right-handed, metres, y up (gravity). The origin is where tracking started: where the recording screen was opened, or where the app came back after an interruption. This can be before the first frame. `odometry.csv`, `pointcloud.ply` and `mesh.ply` use the same world.
         - Camera: the axes follow OpenCV: x right, y down, z forward, in the landscape image. The app already turned the ARKit camera (y up, z backward) by half a turn around x, so do not turn it again.
         - Pose: camera to world. `p_world = R(qx, qy, qz, qw) * p_camera + (x, y, z)`. The scalar qw comes last.
         - Intrinsics: for the colour image. Multiply fx and cx by depth width / colour width, and fy and cy by depth height / colour height, before you use them on a depth map. Pixel (0, 0) has its centre at (0.5, 0.5).

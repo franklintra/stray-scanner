@@ -36,6 +36,8 @@ Pair the files by index only. Sample k of `rgb.mp4`, `depth/k`, `confidence/k`, 
 
 Recordings made before this rule can have a video that is one frame short at the start.
 
+If the app stops in the middle of a recording, the last seconds of the video are missing, and `README.md` and the `.ply` files too. The pairing still holds for the samples that the video has.
+
 ## Files
 
 `rgb.mp4` is an HEVC encoded video, which contains the recorded data from the iPhone's camera. It is in the landscape orientation of the sensor. The time of sample k is the timestamp of row k of `odometry.csv` minus the timestamp of row 0, so the time between two samples is not constant. Read the video from the start and count the frames. With ffmpeg, add `-fps_mode passthrough`: without it, ffmpeg repeats and drops frames to make the rate constant.
@@ -102,4 +104,4 @@ The `imu.csv` file contains timestamps, linear acceleration readings and angular
 | alpha\_y | Rotation in rad/s around the y-axis |
 | alpha\_z | Rotation in rad/s around the z-axis |
 
-The acceleration is the raw value of Core Motion: it includes gravity, and 1 g is 9.80665 m/s^2. Earlier versions of this document said m/s^2, but the app has always written g. The axes are those of the device held upright: x right, y up, z out of the screen. The timestamps use the same clock as `odometry.csv`.
+The acceleration is the raw value of Core Motion: it includes gravity, and 1 g is 9.80665 m/s^2. Earlier versions of this document said m/s^2, but the app has always written g. The axes are those of the device held upright: x right, y up, z out of the screen. At rest the vector points to the ground: a phone held upright reads about (0, -1, 0). Negate it for tools that expect +1 g upward at rest. The timestamps use the same clock as `odometry.csv`.
