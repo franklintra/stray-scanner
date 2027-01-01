@@ -168,24 +168,7 @@ final class CoverageTests: XCTestCase {
         let height = 1024
         let viewProjection = makeProjection(aspect: Float(width) / Float(height))
 
-        let byPosition: (SIMD3<Float>) -> CoverageState = { $0.x < -0.4 ? .complete : $0.x < 0.4 ? .partial : .none }
-        let right = SIMD3<Float>(2.4, 0, 0)
-        let up = SIMD3<Float>(0, 2.4, 0)
-        let back = SIMD3<Float>(0, 0, -4)
-        let surfaces: [(Surface, (SIMD3<Float>) -> CoverageState)] = [
-            (.plane(from: SIMD3<Float>(-1.2, -1.2, -3), u: right, v: up, normal: SIMD3<Float>(0, 0, 1),
-                    skip: { $0.x > -1.0 && $0.x < -0.6 && $0.y > 0.2 && $0.y < 0.7 }), byPosition),
-            (.plane(from: SIMD3<Float>(-1.2, -1.2, 1), u: up, v: back, normal: SIMD3<Float>(1, 0, 0)), byPosition),
-            (.plane(from: SIMD3<Float>(1.2, -1.2, 1), u: up, v: back, normal: SIMD3<Float>(-1, 0, 0)), byPosition),
-            (.plane(from: SIMD3<Float>(-1.2, -1.2, 1), u: right, v: back, normal: SIMD3<Float>(0, 1, 0)), byPosition),
-            (.plane(from: SIMD3<Float>(-1.2, 1.2, 1), u: right, v: back, normal: SIMD3<Float>(0, -1, 0)), byPosition),
-            (.plane(from: SIMD3<Float>(-0.9, -0.7, -2), u: SIMD3<Float>(0.4, 0, 0), v: SIMD3<Float>(0, 0.4, 0), normal: SIMD3<Float>(0, 0, 1)), { _ in .none }),
-            (.plane(from: SIMD3<Float>(-0.3, 0.4, -2), u: SIMD3<Float>(0.6, 0, 0), v: SIMD3<Float>(0, 0.4, 0), normal: SIMD3<Float>(0, 0, -1)), { _ in .complete })
-        ]
-        let chunks = try surfaces.map { surface, state -> CoverageChunk in
-            let chunk = surface.chunk(transform: matrix_identity_float4x4)
-            return try XCTUnwrap(CoverageChunk(device: device, chunk: chunk, states: chunk.vertices.map(state)))
-        }
+        let chunks = try makeRoom(device: device)
 
         let picture = try draw(renderer, device: device, width: width, height: height, viewProjection: viewProjection, chunks: chunks)
         try saveScreenshot(XCTUnwrap(picture.image()), name: "coverage-room")
@@ -204,6 +187,43 @@ final class CoverageTests: XCTestCase {
         XCTAssertTrue(region(0, 0.6, -2).isHatched, "surface seen from behind")
         XCTAssertFalse(region(0, -0.5, -3).isHatched)
         XCTAssertFalse(region(-0.8, 0.95, -3).isHatched)
+    }
+
+    /// The same room with a camera image of it: tiles of 40 cm, and a black picture on the wall at the back.
+    /// The tiles must meet the corners of the mesh, and the black picture must be on the left.
+    func testTheCameraImageMatchesTheMesh() throws {
+        guard let device = MTLCreateSystemDefaultDevice() else { throw XCTSkip("No Metal device") }
+        let library = try XCTUnwrap(device.makeDefaultLibrary())
+        let renderer = try XCTUnwrap(CoverageRenderer(device: device, library: library, colorFormat: .bgra8Unorm))
+        let width = 768
+        let height = 1024
+        let aspect = Float(width) / Float(height)
+        let viewProjection = makeProjection(aspect: aspect)
+        let scale = viewProjection.columns.1.y
+
+        let picture = try draw(renderer, device: device, width: width, height: height, viewProjection: viewProjection,
+                               chunks: makeRoom(device: device), cameraLuma: { screen in
+            let x: Float = (screen.x * 2 - 1) * aspect / scale
+            let y: Float = (1 - screen.y * 2) / scale
+            let ray = SIMD3<Float>(x, y, -1)
+            let toSide: Float = 1.2 / max(abs(x), 1e-6)
+            let toFloorOrCeiling: Float = 1.2 / max(abs(y), 1e-6)
+            let distance: Float = min(3, toSide, toFloorOrCeiling)
+            let point = ray * distance
+            if distance == 3, point.x > -1, point.x < -0.6, point.y > -0.2, point.y < 0.1 { return 20 }
+            // Just inside the walls, so that the rounding does not choose the tile.
+            let tile = (point * 0.999 / 0.4).rounded(.down)
+            return Int(tile.x + tile.y + tile.z) % 2 == 0 ? 170 : 100
+        })
+        try saveScreenshot(XCTUnwrap(picture.image()), name: "coverage-room-camera")
+
+        func brightness(_ x: Float, _ y: Float) -> Float {
+            let clip = viewProjection * SIMD4<Float>(x, y, -3, 1)
+            return picture.region(x: Int((clip.x / clip.w + 1) / 2 * Float(width)), y: Int((1 - clip.y / clip.w) / 2 * Float(height))).brightness
+        }
+        XCTAssertLessThan(brightness(-0.8, -0.05), 0.25, "black picture")
+        XCTAssertGreaterThan(brightness(-0.6, 1), 0.55, "light tile")
+        XCTAssertLessThan(brightness(-1, 1), 0.45, "dark tile")
     }
 
     @MainActor
@@ -233,6 +253,8 @@ final class CoverageTests: XCTestCase {
 
         let hint = try XCTUnwrap(controller.view.subviews.compactMap { $0 as? HintBanner }.first)
         let panel = try XCTUnwrap(controller.view.subviews.compactMap { $0 as? CoveragePanel }.first)
+        // viewDidAppear sets the hints, so the sample text comes after it.
+        try await Task.sleep(nanoseconds: 1_500_000_000)
         XCTAssertTrue(hint.isHidden)
         XCTAssertTrue(panel.isHidden, "No coverage before the recording")
         hint.text = "Position lost. Point at a place you already scanned.\nLow space: 1.2 GB left"
@@ -242,6 +264,8 @@ final class CoverageTests: XCTestCase {
         try await Task.sleep(nanoseconds: 500_000_000)
 
         let bounds = controller.view.bounds
+        XCTAssertFalse(hint.isHidden)
+        XCTAssertGreaterThan(hint.frame.height, 40, "Two lines of text")
         XCTAssertTrue(bounds.contains(hint.frame))
         XCTAssertTrue(bounds.contains(panel.frame))
         let image = UIGraphicsImageRenderer(bounds: bounds).image { _ in
@@ -251,6 +275,27 @@ final class CoverageTests: XCTestCase {
     }
 
     // MARK: Helpers
+
+    private func makeRoom(device: MTLDevice) throws -> [CoverageChunk] {
+        let byPosition: (SIMD3<Float>) -> CoverageState = { $0.x < -0.4 ? .complete : $0.x < 0.4 ? .partial : .none }
+        let right = SIMD3<Float>(2.4, 0, 0)
+        let up = SIMD3<Float>(0, 2.4, 0)
+        let back = SIMD3<Float>(0, 0, -4)
+        let surfaces: [(Surface, (SIMD3<Float>) -> CoverageState)] = [
+            (.plane(from: SIMD3<Float>(-1.2, -1.2, -3), u: right, v: up, normal: SIMD3<Float>(0, 0, 1),
+                    skip: { $0.x > -1.0 && $0.x < -0.6 && $0.y > 0.2 && $0.y < 0.7 }), byPosition),
+            (.plane(from: SIMD3<Float>(-1.2, -1.2, 1), u: up, v: back, normal: SIMD3<Float>(1, 0, 0)), byPosition),
+            (.plane(from: SIMD3<Float>(1.2, -1.2, 1), u: up, v: back, normal: SIMD3<Float>(-1, 0, 0)), byPosition),
+            (.plane(from: SIMD3<Float>(-1.2, -1.2, 1), u: right, v: back, normal: SIMD3<Float>(0, 1, 0)), byPosition),
+            (.plane(from: SIMD3<Float>(-1.2, 1.2, 1), u: right, v: back, normal: SIMD3<Float>(0, -1, 0)), byPosition),
+            (.plane(from: SIMD3<Float>(-0.9, -0.7, -2), u: SIMD3<Float>(0.4, 0, 0), v: SIMD3<Float>(0, 0.4, 0), normal: SIMD3<Float>(0, 0, 1)), { _ in .none }),
+            (.plane(from: SIMD3<Float>(-0.3, 0.4, -2), u: SIMD3<Float>(0.6, 0, 0), v: SIMD3<Float>(0, 0.4, 0), normal: SIMD3<Float>(0, 0, -1)), { _ in .complete })
+        ]
+        return try surfaces.map { surface, state -> CoverageChunk in
+            let chunk = surface.chunk(transform: matrix_identity_float4x4)
+            return try XCTUnwrap(CoverageChunk(device: device, chunk: chunk, states: chunk.vertices.map(state)))
+        }
+    }
 
     private func assertEqual(_ a: SIMD3<Float>, _ b: SIMD3<Float>, file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertLessThan(simd_distance(a, b), 1e-4, "\(a) is not \(b)", file: file, line: line)
@@ -315,7 +360,8 @@ final class CoverageTests: XCTestCase {
     }
 
     private func draw(_ renderer: CoverageRenderer, device: MTLDevice, width: Int, height: Int,
-                      viewProjection: simd_float4x4, chunks: [CoverageChunk]) throws -> Picture {
+                      viewProjection: simd_float4x4, chunks: [CoverageChunk],
+                      cameraLuma: ((SIMD2<Float>) -> UInt8)? = nil) throws -> Picture {
         func greyTexture(_ format: MTLPixelFormat, bytesPerPixel: Int) throws -> MTLTexture {
             let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format, width: 4, height: 4, mipmapped: false)
             let texture = try XCTUnwrap(device.makeTexture(descriptor: descriptor))
@@ -323,6 +369,22 @@ final class CoverageTests: XCTestCase {
             texture.replace(region: MTLRegionMake2D(0, 0, 4, 4), mipmapLevel: 0, withBytes: grey, bytesPerRow: 4 * bytesPerPixel)
             return texture
         }
+        /// The closure gets a place on the upright screen, from (0, 0) at the top left. The sensor image lies on its side:
+        /// its rows go from the right of the screen to the left, and its columns from the top to the bottom.
+        func cameraTexture(_ luma: (SIMD2<Float>) -> UInt8) throws -> MTLTexture {
+            let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .r8Unorm, width: height, height: width, mipmapped: false)
+            let texture = try XCTUnwrap(device.makeTexture(descriptor: descriptor))
+            var pixels = [UInt8](repeating: 0, count: width * height)
+            for row in 0..<width {
+                for column in 0..<height {
+                    let screen = SIMD2<Float>(1 - (Float(row) + 0.5) / Float(width), (Float(column) + 0.5) / Float(height))
+                    pixels[row * height + column] = luma(screen)
+                }
+            }
+            texture.replace(region: MTLRegionMake2D(0, 0, height, width), mipmapLevel: 0, withBytes: pixels, bytesPerRow: height)
+            return texture
+        }
+        let textureY = try cameraLuma.map { try cameraTexture($0) } ?? greyTexture(.r8Unorm, bytesPerPixel: 1)
         let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm, width: width, height: height, mipmapped: false)
         descriptor.usage = .renderTarget
         descriptor.storageMode = .private
@@ -331,7 +393,7 @@ final class CoverageTests: XCTestCase {
         let output = try XCTUnwrap(device.makeBuffer(length: length, options: .storageModeShared))
         let commandBuffer = try XCTUnwrap(device.makeCommandQueue()?.makeCommandBuffer())
 
-        XCTAssertTrue(renderer.encode(into: commandBuffer, target: target, textureY: try greyTexture(.r8Unorm, bytesPerPixel: 1),
+        XCTAssertTrue(renderer.encode(into: commandBuffer, target: target, textureY: textureY,
                                       textureCbCr: try greyTexture(.rg8Unorm, bytesPerPixel: 2),
                                       viewProjection: viewProjection, chunks: chunks, pixelsPerPoint: 2))
         let blit = try XCTUnwrap(commandBuffer.makeBlitCommandEncoder())
@@ -421,6 +483,10 @@ private struct Region {
     /// Mostly the grey of the camera image, and nothing bright or dark.
     var isClear: Bool {
         return share { simd_distance($0, SIMD3<Float>(repeating: 0.5)) < 0.03 } > 0.5 && share { $0.y < 0.4 || $0.y > 0.6 } == 0
+    }
+
+    var brightness: Float {
+        return pixels.reduce(0) { $0 + $1.y } / Float(max(pixels.count, 1))
     }
 
     var isAmber: Bool {
