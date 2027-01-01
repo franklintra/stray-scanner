@@ -5,6 +5,19 @@ The goal of this app, is to allow easy access to raw RGB-D video datasets record
 
 <img src="images/screenshot.jpg" style="width: 250px" alt="Stray Scanner RGB-D scanning view">
 
+## About this fork
+
+This is a fork of [strayrobots/scanner](https://github.com/strayrobots/scanner), made to scan the rooms of a house and give the recording to an AI that rebuilds them in 3D. The App Store version is the original app, without these changes. The fork adds:
+
+- A live overlay that shows what is completely scanned and what is not.
+- Swipe to delete in the list of recordings.
+- A video, depth maps, confidence maps and poses that always match frame by frame, also when the app skips frames.
+- `tracking.csv`, which says how far ARKit trusts the pose of each frame.
+- `pointcloud.ply`, a colored point cloud built during the recording, and `mesh.ply`, the ARKit mesh.
+- A `README.md` in each recording, which explains the files, the units and the axes.
+
+The files of the original format keep their names and their content. The app has no network code: everything stays on the device.
+
 ## Usage
 
 Documentation can be found under the [docs](docs/) directory. The document [docs/format.md](docs/format.md) describes the data format and conventions used in the app.
