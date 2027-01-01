@@ -85,9 +85,6 @@ jobs:
           print("Simulator:", best[2], "iOS", best[0], file=sys.stderr)
           print(best[3])' "$sdk")
 
-          # The first boot is slow, so let it run during the build.
-          xcrun simctl boot "$udid" || true
-
           export TEST_RUNNER_SCREENSHOT_DIR="$RUNNER_TEMP/screenshots"
           mkdir -p "$TEST_RUNNER_SCREENSHOT_DIR"
           log="$RUNNER_TEMP/test.log"
@@ -96,12 +93,13 @@ jobs:
             -project StrayScanner.xcodeproj -scheme StrayScanner \
             -destination "platform=iOS Simulator,id=$udid" \
             -parallel-testing-enabled NO \
+            -collect-test-diagnostics never \
             -derivedDataPath "$RUNNER_TEMP/dd" \
             CODE_SIGNING_ALLOWED=NO > "$log" 2>&1 || status=$?
 
           echo "== Tests"
           grep -E "^Test Case .*(passed|failed|skipped)|^[[:space:]]*Executed [0-9]+ test|\*\* TEST" "$log" || true
-          grep -E "Testing started|Test Suite .All tests. started" "$log" || true; date; echo "== Pictures"; ls -l "$TEST_RUNNER_SCREENSHOT_DIR"
+          echo "== Pictures"; ls -l "$TEST_RUNNER_SCREENSHOT_DIR"
           if [ "$status" -ne 0 ]; then
             echo "== Errors"; { grep -E 'error:' "$log" || true; } | sort -u
             echo "== End of the log"; tail -40 "$log"
