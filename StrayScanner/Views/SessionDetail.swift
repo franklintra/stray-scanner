@@ -235,6 +235,7 @@ struct SessionDetailView: View {
                         .foregroundStyle(Color("TextColor"))
                 }
                 Button("Cancel") { viewModel.cancelExport() }
+                    .foregroundStyle(Color("TextColor"))
             } else {
                 Button {
                     viewModel.export()
@@ -250,6 +251,7 @@ struct SessionDetailView: View {
                 if viewModel.hasPointCloud {
                     Button("Share point cloud only") { viewModel.sharePointCloud() }
                         .font(.subheadline)
+                        .foregroundStyle(Color("TextColor"))
                 }
             }
             Button("Delete", role: .destructive) { confirmingDelete = true }
