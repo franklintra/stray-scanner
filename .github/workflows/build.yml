@@ -25,6 +25,13 @@ jobs:
       - uses: actions/checkout@v7
         with:
           lfs: true
+      # On an Avrea Mac, the checkout leaves LFS pointers in place of the files.
+      - &lfs
+        name: Get the LFS files
+        run: |
+          git lfs pull
+          missing=$(git lfs ls-files | grep -E '^[0-9a-f]+ - ' || true)
+          if [ -n "$missing" ]; then echo "Missing LFS files:"; echo "$missing"; exit 1; fi
       - &xcode
         name: Select the newest Xcode 26
         run: |
@@ -67,6 +74,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           lfs: true
+      - *lfs
       - *xcode
       - name: Test
         run: |
