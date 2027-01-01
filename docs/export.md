@@ -1,6 +1,12 @@
 # Exporting Data
 
-There are two ways of exporting the data from the device. The first way is to connect your phone to a computer with a lightning cable. The other option is through the iOS Files app.
+There are three ways of exporting the data from the device: share a recording from the app, connect your phone to a computer with a cable, or use the iOS Files app.
+
+## Exporting From the App
+
+Open a recording and tap "Share". The app makes a ZIP file that you can send with AirDrop or save to Files. The ZIP has the name and the date of the recording, for example `Kitchen_2027-01-31_14-05.zip`. It contains the folder of the recording.
+
+The ZIP is a second copy of the recording until you close the share sheet. If the phone does not have enough free space for it, the app tells you how much is missing. Use a cable in that case, because it needs no extra space.
 
 ## Exporting Using Cable
 

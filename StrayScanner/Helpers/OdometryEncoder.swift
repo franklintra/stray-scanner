@@ -7,61 +7,98 @@
 //
 
 import Foundation
-import Accelerate
-import ARKit
-import AVFoundation
+import CoreGraphics
+import simd
 
-class OdometryEncoder {
-    let path: URL
-    let q_AC = simd_quatf(ix: 1.0, iy: 0.0, iz: 0.0, r: 0.0)
-    var transforms: [simd_float4x4] = []
-    let fileHandle: FileHandle
-    
-    init(url: URL) {
-        self.path = url
+/// A text file that grows line by line. A failure is remembered and never stops the app.
+final class LineFile {
+    private let url: URL
+    private var fileHandle: FileHandle?
+    private(set) var hasFailed = false
+
+    init(url: URL, header: String) {
+        self.url = url
         do {
-            try "".write(to: self.path, atomically: true, encoding: .utf8)
-            self.fileHandle = try FileHandle(forWritingTo: self.path)
-            self.fileHandle.write("timestamp, frame, x, y, z, qx, qy, qz, qw, fx, fy, cx, cy, distortion_center_x, distortion_center_y\n".data(using: .utf8)!)
+            try Data((header + "\n").utf8).write(to: url)
+            let handle = try FileHandle(forWritingTo: url)
+            try handle.seekToEnd()
+            fileHandle = handle
         } catch let error {
-            print("Can't create file \(self.path.absoluteString). \(error.localizedDescription)")
-            preconditionFailure("Can't open odometry file for writing.")
+            fail(error)
         }
-        
     }
 
-    func add(frame: ARFrame, currentFrame: Int) {
-        let transform = frame.camera.transform
-        transforms.append(transform)
-        let xyz: vector_float3 = getTranslation(T: transform)
+    @discardableResult
+    func write(_ line: String) -> Bool {
+        guard !hasFailed, let fileHandle = fileHandle else { return false }
+        do {
+            try fileHandle.write(contentsOf: Data((line + "\n").utf8))
+            return true
+        } catch let error {
+            fail(error)
+            return false
+        }
+    }
+
+    func close() {
+        do {
+            try fileHandle?.close()
+        } catch let error {
+            fail(error)
+        }
+        fileHandle = nil
+    }
+
+    private func fail(_ error: Error) {
+        hasFailed = true
+        print("Can't write \(url.lastPathComponent). \(error.localizedDescription)")
+    }
+}
+
+class OdometryEncoder {
+    private let q_AC = simd_quatf(ix: 1.0, iy: 0.0, iz: 0.0, r: 0.0)
+    private let file: LineFile
+    var hasFailed: Bool { file.hasFailed }
+
+    init(url: URL) {
+        file = LineFile(url: url, header: "timestamp, frame, x, y, z, qx, qy, qz, qw, fx, fy, cx, cy, distortion_center_x, distortion_center_y")
+    }
+
+    func add(timestamp: TimeInterval, transform: simd_float4x4, intrinsics: simd_float3x3, distortionCenter: CGPoint?, currentFrame: Int) -> Bool {
+        let xyz = transform.columns.3
         let q_WA = simd_quatf(transform)
-        let q: vector_float4 = (q_WA * q_AC).vector
+        let q: simd_float4 = (q_WA * q_AC).vector
         let frameNumber = String(format: "%06d", currentFrame)
 
-        let intrinsics = frame.camera.intrinsics
         let fx = intrinsics.columns.0.x
         let fy = intrinsics.columns.1.y
         let cx = intrinsics.columns.2.x
         let cy = intrinsics.columns.2.y
 
-        let distortionCenter = frame.capturedDepthData?.cameraCalibrationData?.lensDistortionCenter
         let dcx = distortionCenter.map { "\($0.x)" } ?? ""
         let dcy = distortionCenter.map { "\($0.y)" } ?? ""
 
-        let line = "\(frame.timestamp), \(frameNumber), \(xyz.x), \(xyz.y), \(xyz.z), \(q.x), \(q.y), \(q.z), \(q.w), \(fx), \(fy), \(cx), \(cy), \(dcx), \(dcy)\n"
-        self.fileHandle.write(line.data(using: .utf8)!)
+        return file.write("\(timestamp), \(frameNumber), \(xyz.x), \(xyz.y), \(xyz.z), \(q.x), \(q.y), \(q.z), \(q.w), \(fx), \(fy), \(cx), \(cy), \(dcx), \(dcy)")
     }
 
     func done() {
-        do {
-            try self.fileHandle.close()
-        } catch let error {
-            print("Can't close odometry file \(self.path.absoluteString). \(error.localizedDescription)")
-        }
+        file.close()
+    }
+}
+
+/// Writes tracking.csv: how far ARKit trusts the pose of each saved frame.
+final class TrackingEncoder {
+    private let file: LineFile
+
+    init(url: URL) {
+        file = LineFile(url: url, header: "frame, tracking_state, reason")
     }
 
-    private func getTranslation(T: simd_float4x4) -> vector_float3 {
-        let t = T[3]
-        return vector_float3(t.x, t.y, t.z)
+    func add(_ tracking: FrameSample.Tracking, currentFrame: Int) {
+        file.write("\(String(format: "%06d", currentFrame)), \(tracking.state), \(tracking.reason)")
+    }
+
+    func done() {
+        file.close()
     }
 }

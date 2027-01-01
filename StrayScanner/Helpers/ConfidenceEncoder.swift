@@ -16,7 +16,6 @@ class ConfidenceEncoder {
     }
     private let baseDirectory: URL
     private let ciContext: CIContext
-    private var previousFrame: Int = -1
     public var status: Status = Status.allGood
 
     init(outDirectory: URL) {
@@ -30,22 +29,29 @@ class ConfidenceEncoder {
         }
     }
 
-    func encodeFrame(frame: CVPixelBuffer, frameNumber: Int) {
-        if (previousFrame + 1) != frameNumber {
-            print("warning: Confidence skipped a frame. \(previousFrame+1) != \(frameNumber)")
+    /// Returns false when the image is not on the disk.
+    func encodeFrame(frame: CVPixelBuffer, frameNumber: Int) -> Bool {
+        guard CVPixelBufferGetPixelFormatType(frame) == kCVPixelFormatType_OneComponent8,
+              let colorSpace = CGColorSpace(name: CGColorSpace.extendedGray) else {
+            print("Could not encode confidence image \(frameNumber).")
+            return false
         }
-        previousFrame = frameNumber
-        let filename = String(format: "%06d", frameNumber)
         let image = CIImage(cvPixelBuffer: frame)
-        assert(CVPixelBufferGetPixelFormatType(frame) == kCVPixelFormatType_OneComponent8)
-        let framePath = self.baseDirectory.absoluteURL.appendingPathComponent(filename, isDirectory: false).appendingPathExtension("png")
-
-        if let colorSpace = CGColorSpace(name: CGColorSpace.extendedGray) {
-            do {
-                try self.ciContext.writePNGRepresentation(of: image, to: framePath, format: CIFormat.L8, colorSpace: colorSpace)
-            } catch let error {
-                print("Could not save confidence value. \(error.localizedDescription)")
-            }
+        do {
+            try self.ciContext.writePNGRepresentation(of: image, to: path(frameNumber), format: CIFormat.L8, colorSpace: colorSpace)
+            return true
+        } catch let error {
+            print("Could not save confidence value. \(error.localizedDescription)")
+            return false
         }
+    }
+
+    func removeFrame(_ frameNumber: Int) {
+        try? FileManager.default.removeItem(at: path(frameNumber))
+    }
+
+    private func path(_ frameNumber: Int) -> URL {
+        let filename = String(format: "%06d", frameNumber)
+        return self.baseDirectory.absoluteURL.appendingPathComponent(filename, isDirectory: false).appendingPathExtension("png")
     }
 }

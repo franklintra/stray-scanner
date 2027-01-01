@@ -24,30 +24,18 @@ extension Recording {
     @NSManaged public var rgbFilePath: String?
     @NSManaged public var depthFilePath: String?
 
-    func directoryPath() -> URL? {
-        if let path = self.rgbFilePath {
-            let rgb = URL(fileURLWithPath: path, relativeTo: pathsRelativeTo())
-            return rgb.deletingLastPathComponent()
-        }
-        return Optional.none
-    }
-    
-    func absoluteRgbPath() -> URL? {
-        if let path = self.rgbFilePath {
-            return URL(fileURLWithPath: path, relativeTo: pathsRelativeTo())
-        }
-        return Optional.none
-    }
-
-    func absoluteDepthPath() -> URL? {
-        if let path = self.depthFilePath {
-            return URL(fileURLWithPath: path, relativeTo: pathsRelativeTo())
-        }
-        return Optional.none
-    }
-
-    private func pathsRelativeTo() -> URL {
+    static var documents: URL {
         return FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
+    }
+
+    /// The folder of the recording, always a direct child of `documents`.
+    func directoryPath(in documents: URL = Recording.documents) -> URL? {
+        guard let path = self.rgbFilePath else { return Optional.none }
+        let folder = (path as NSString).deletingLastPathComponent
+        let name = (folder as NSString).lastPathComponent
+        // Without this check, a path with no folder would make a deletion remove all the recordings.
+        guard !["", ".", "..", "/"].contains(name) else { return Optional.none }
+        return documents.appendingPathComponent(name, isDirectory: true)
     }
 }
 

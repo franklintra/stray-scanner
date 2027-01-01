@@ -1,0 +1,115 @@
+name: Build
+
+on:
+  push:
+    branches: [main, 'feat/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  ipa:
+    runs-on: ${{ vars.MAC_RUNNER || 'macos-26' }}
+    timeout-minutes: 30
+    steps:
+      # The PNG files, app icon included, are in Git LFS.
+      - uses: actions/checkout@v7
+        with:
+          lfs: true
+      - &xcode
+        name: Select the newest Xcode 26
+        run: |
+          app=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          echo "DEVELOPER_DIR=$app/Contents/Developer" >> "$GITHUB_ENV"
+          export DEVELOPER_DIR="$app/Contents/Developer"
+          xcodebuild -version
+          xcrun metal --version || xcodebuild -downloadComponent MetalToolchain
+      - name: Build
+        run: |
+          log="$RUNNER_TEMP/build.log"
+          if ! xcodebuild build \
+            -project StrayScanner.xcodeproj -scheme StrayScanner \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO > "$log" 2>&1; then
+            echo "== Errors"; { grep -E 'error:' "$log" || true; } | sort -u
+            echo "== End of the log"; tail -40 "$log"
+            exit 1
+          fi
+          tail -3 "$log"
+      - name: Package the unsigned IPA
+        run: |
+          mkdir -p "$RUNNER_TEMP/pkg/Payload" "$RUNNER_TEMP/out"
+          cp -R "$RUNNER_TEMP/dd/Build/Products/Release-iphoneos/StrayScanner.app" "$RUNNER_TEMP/pkg/Payload/"
+          cd "$RUNNER_TEMP/pkg"
+          zip -qry "$RUNNER_TEMP/out/StrayScanner.ipa" Payload
+          echo "$GITHUB_SHA" > "$RUNNER_TEMP/out/COMMIT"
+          ls -l "$RUNNER_TEMP/out"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ipa
+          path: ${{ runner.temp }}/out
+          if-no-files-found: error
+
+  test:
+    runs-on: ${{ vars.MAC_RUNNER || 'macos-26' }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: true
+      - *xcode
+      - name: Test
+        run: |
+          sdk=$(xcrun --sdk iphonesimulator --show-sdk-version)
+          udid=$(xcrun simctl list devices available -j | python3 -c '
+          import json, re, sys
+          sdk = tuple(map(int, sys.argv[1].split(".")[:2]))
+          found = []
+          for runtime, devices in json.load(sys.stdin)["devices"].items():
+              m = re.search(r"\.iOS-(\d+)-(\d+)", runtime)
+              if m and tuple(map(int, m.groups())) <= sdk:
+                  for d in devices:
+                      if d["name"].startswith("iPhone"):
+                          found.append((tuple(map(int, m.groups())), d["name"].endswith("Pro"), d["name"], d["udid"]))
+          best = max(found)
+          print("Simulator:", best[2], "iOS", best[0], file=sys.stderr)
+          print(best[3])' "$sdk")
+
+          export TEST_RUNNER_SCREENSHOT_DIR="$RUNNER_TEMP/screenshots"
+          mkdir -p "$TEST_RUNNER_SCREENSHOT_DIR"
+          log="$RUNNER_TEMP/test.log"
+          status=0
+          xcodebuild test \
+            -project StrayScanner.xcodeproj -scheme StrayScanner \
+            -destination "platform=iOS Simulator,id=$udid" \
+            -parallel-testing-enabled NO \
+            -collect-test-diagnostics never \
+            -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO > "$log" 2>&1 || status=$?
+
+          echo "== Tests"
+          grep -E "^Test Case .*(passed|failed|skipped)|^[[:space:]]*Executed [0-9]+ test|\*\* TEST" "$log" || true
+          echo "== Pictures"; ls -l "$TEST_RUNNER_SCREENSHOT_DIR"
+          if [ "$status" -ne 0 ]; then
+            echo "== Errors"; { grep -E 'error:' "$log" || true; } | sort -u
+            echo "== End of the log"; tail -40 "$log"
+          fi
+          exit "$status"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screenshots
+          path: |
+            ${{ runner.temp }}/screenshots/**/*.png
+            ${{ runner.temp }}/screenshots/**/*.mp4
+          if-no-files-found: warn

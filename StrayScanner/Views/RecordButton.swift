@@ -13,80 +13,80 @@ import UIKit
 class RecordButton : UIView {
     private let circleStroke: CGFloat = 5.0
     private let animationDuration = 0.1
-    private var recording: Bool = false
-    private var disk: CALayer!
-    private var callback: Optional<(Bool) -> Void> = Optional.none
+    private let disk = CALayer()
+    private let circleLayer = CAShapeLayer()
+    private var callback: Optional<() -> Void> = Optional.none
+
+    /// The owner sets it, so the button never shows a recording that did not start.
+    var isRecording = false {
+        didSet {
+            guard isRecording != oldValue else { return }
+            accessibilityLabel = isRecording ? "Stop recording" : "Start recording"
+            if isRecording {
+                animateToRecording()
+            } else {
+                animateToIdle()
+            }
+        }
+    }
+
+    var isEnabled = true {
+        didSet {
+            isUserInteractionEnabled = isEnabled
+            alpha = isEnabled ? 1.0 : 0.4
+        }
+    }
 
     override public init(frame: CGRect) {
         super.init(frame: frame)
-        self.backgroundColor = UIColor.clear
-    }
-
-    override func layoutSubviews() {
         setup()
     }
 
     required public init?(coder aCoder: NSCoder) {
         super.init(coder: aCoder)
-        self.backgroundColor = UIColor.clear
+        setup()
     }
 
-    func setCallback(callback: @escaping (Bool) -> Void) {
+    func setCallback(callback: @escaping () -> Void) {
         self.callback = Optional.some(callback)
     }
 
     @objc func buttonPressed() {
-        self.animateButton()
-        self.recording = !self.recording
-        self.callback?(self.recording)
+        self.callback?()
+    }
+
+    override func accessibilityActivate() -> Bool {
+        buttonPressed()
+        return true
     }
 
     private func setup() {
-        drawInner()
-        drawEdge()
+        self.backgroundColor = UIColor.clear
+        isAccessibilityElement = true
+        accessibilityTraits = .button
+        accessibilityLabel = "Start recording"
+
+        disk.backgroundColor = UIColor.red.cgColor
+        circleLayer.fillColor = UIColor.clear.cgColor
+        circleLayer.lineWidth = circleStroke
+        self.layer.addSublayer(disk)
+        self.layer.addSublayer(circleLayer)
         self.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(buttonPressed)))
     }
 
-    private func drawEdge() {
-        let circleLayer = CAShapeLayer()
-        let circleRadius: CGFloat = self.bounds.height * 0.5 - circleStroke;
-        let x: CGFloat = self.bounds.size.width / 2
-        let y: CGFloat = self.bounds.size.height / 2
-        let path = CGMutablePath()
-        path.addArc(center: CGPoint(x: x, y: y), radius: circleRadius, startAngle: CGFloat(0), endAngle: CGFloat(Float.pi * 2.0), clockwise: false)
-        circleLayer.path = path
-        circleLayer.fillColor = UIColor.clear.cgColor
-        circleLayer.strokeColor = UIColor(named: "DarkColor")!.cgColor
-        circleLayer.lineWidth = circleStroke
-        circleLayer.opacity = 1.0
-        self.layer.addSublayer(circleLayer)
-    }
-
-    private func drawInner() {
-        disk = CALayer()
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        let center = CGPoint(x: self.bounds.midX, y: self.bounds.midY)
         let diameter = self.bounds.height - circleStroke * 4.0
-        let radius = diameter * 0.5
-        let x: CGFloat = self.bounds.width * 0.5
-        let y: CGFloat = self.bounds.height * 0.5
-        let rect = CGRect(x: 0, y: 0, width: diameter, height: diameter)
-        disk.backgroundColor = UIColor.red.cgColor
-        disk.position.x = x
-        disk.position.y = y
-        disk.bounds = rect
-        disk.cornerRadius = radius
-        disk.opacity = 1.0
-        disk.transform = CATransform3DIdentity
-        self.layer.addSublayer(disk)
-    }
+        disk.bounds = CGRect(x: 0, y: 0, width: diameter, height: diameter)
+        disk.position = center
+        disk.cornerRadius = diameter * 0.5
 
-    private func animateButton() {
-        // Called before the flag is flipped.
-        if self.recording {
-            // Finished recording.
-            self.animateToIdle()
-        } else {
-            self.animateToRecording()
-        }
+        let path = CGMutablePath()
+        path.addArc(center: center, radius: self.bounds.height * 0.5 - circleStroke, startAngle: 0, endAngle: CGFloat.pi * 2.0, clockwise: false)
+        circleLayer.path = path
+        // Here and not in setup: the colour depends on the light or dark style of the parent view.
+        circleLayer.strokeColor = UIColor(named: "DarkColor")?.cgColor
     }
 
     private func animateToRecording() {
@@ -129,13 +129,6 @@ class RecordButton : UIView {
         animationGroup.fillMode = CAMediaTimingFillMode.forwards
         animationGroup.duration = animationDuration
         disk.add(animationGroup, forKey: "cornerRadius")
-    }
-
-    @objc override func prepareForInterfaceBuilder() {
-        super.prepareForInterfaceBuilder()
-        drawInner()
-        drawEdge()
-        self.backgroundColor = UIColor.clear
     }
 
     private func cornerRadius(recording: Bool) -> CGFloat {

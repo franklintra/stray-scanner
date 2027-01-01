@@ -9,82 +9,75 @@
 import SwiftUI
 
 struct InformationView: View {
-    let paddingLeftRight: CGFloat = 15
-    let paddingTextTop: CGFloat = 10
+    @Environment(\.dismiss) private var dismiss
+
     var body: some View {
-        ZStack {
-            Color("BackgroundColor").ignoresSafeArea()
+        NavigationStack {
             ScrollView {
-            VStack(alignment: .leading) {
-                Text("About This App").font(.title)
-                    .fontWeight(.bold)
-                Group {
-                bodyText("""
-This app lets you record video and depth datasets using the camera and LIDAR scanner.
-""")
+                VStack(alignment: .leading, spacing: 10) {
+                    bodyText("This app records video and depth datasets with the camera and the LiDAR scanner.")
 
-                heading("Transfering Datasets To Your Desktop Computer")
-                
-                bodyText("""
-The recorded datasets can be exported in several ways:
+                    heading("Scan a Room")
+                    bodyText("The colours over the camera picture show what you have scanned:")
+                    bodyText("""
+                    • Hatched: not scanned yet.
+                    • Amber: partly scanned. Look at it again from closer or from another angle.
+                    • Clear, with thin lines: complete.
+                    """)
+                    bodyText("Walk slowly and turn slowly, because fast moves blur the video. Scan the floor, the corners and behind the furniture too.")
+                    bodyText("Finish where you started, and point the phone at the first thing you scanned. This helps to line up the start and the end of the scan.")
 
-1. Share directly from the app: Tap the "Share" button inside any recording to export it as a ZIP archive via AirDrop, email, or save to Files.
+                    heading("Your Data Stays on This Phone")
+                    bodyText("The app has no account and sends nothing over the network. A recording leaves the phone only when you share it or copy it.")
 
-2. Connect your device with the lightning cable:
-   • On Mac, access files through Finder sidebar > your device > "Files" tab > Stray Scanner
-   • On Windows, access files through iTunes
-   • Drag folders to your desired location (one folder per dataset)
+                    heading("Copy Recordings to a Computer")
+                    bodyText("""
+                    1. Open a recording and tap Share. The app makes a ZIP file that you can send with AirDrop or save to Files.
 
-3. Use the Files app: Browse > On My iPhone > Stray Scanner, then export to another app or iCloud drive.
-""")
-}
-                Group {
-                heading("Source Code")
-                bodyText("This app is open source. You can find the source code behind the link below. The Github project also contains documentation and links to other related projects.")
-                    
-                bodyText("To report bugs, please open an issue on the Github project. Contributions are more than welcome.")
-                    
-                link(text: "Github project", destination:
-                    "https://github.com/StrayRobots/scanner")
+                    2. Or connect the phone with a cable. On a Mac, open Finder, choose the phone, then Files and Stray Scanner. On Windows, use iTunes. Each folder is one recording.
 
+                    3. Or open the Files app, then On My iPhone and Stray Scanner.
+                    """)
                 }
-                Group {
-                heading("Disclaimer")
-                bodyText("This application is provided as is.\nIn no event shall the authors or copyright holders be liable for any claim, damages or other liability arising from using, or in connection with using the software.")
-                Spacer()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding()
+                VStack(alignment: .leading, spacing: 10) {
+                    heading("Credits and Licence")
+                    bodyText("Stray Scanner was made by Stray Robots. It is open source, under the MIT licence.")
+                    bodyText("Copyright 2023 Stray Robots, Inc.")
+                    Link("GitHub project", destination: URL(string: "https://github.com/StrayRobots/scanner")!)
+
+                    heading("Disclaimer")
+                    bodyText("This application is provided as is. In no event shall the authors or copyright holders be liable for any claim, damages or other liability arising from using, or in connection with using the software.")
                 }
-            }.padding(.all, paddingLeftRight)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding([.horizontal, .bottom])
             }
-            .frame(minWidth: 0, maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        
+            .background(Color("BackgroundColor").ignoresSafeArea())
+            .navigationTitle("About This App")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Done") { dismiss() }
+                        .tint(Color("TextColor"))
+                }
+            }
         }
     }
-    
+
     private func heading(_ text: String) -> some View {
         Text(text)
             .font(.title3)
             .fontWeight(.bold)
-            .padding(.top, 20)
+            .foregroundStyle(Color("TextColor"))
+            .padding(.top, 12)
+            .accessibilityAddTraits(.isHeader)
     }
-    
+
     private func bodyText(_ text: String) -> some View {
         Text(text)
             .font(.body)
-            .multilineTextAlignment(.leading)
-            .lineSpacing(1.25)
-            .padding(.top, paddingTextTop)
-    }
-    
-    private func link(text: String, destination: String) -> some View {
-        Text(text)
-            .font(.body)
-            .foregroundColor(Color.blue)
-            .padding(.top, paddingTextTop)
-            .onTapGesture {
-                let url = URL.init(string: destination)
-                guard let destinationUrl = url else { return }
-                UIApplication.shared.open(destinationUrl)
-            }
+            .foregroundStyle(Color("TextColor"))
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 
